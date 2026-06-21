@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProcTool">
+<title>ProcedureToolkit — Interventional Decision Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14;
+  --panel:#131922;
+  --panel2:#1c2430;
+  --line:#232c38;
+  --teal:#16d9b0;
+  --teal-dim:rgba(22,217,176,0.12);
+  --amber:#ff8c42;
+  --amber-dim:rgba(255,140,66,0.12);
+  --red:#ff5c5c;
+  --red-dim:rgba(255,92,92,0.12);
+  --text:#e8ecf1;
+  --muted:#5a6b7d;
+  --muted2:#8694a3;
+  --mono:'IBM Plex Mono', monospace;
+  --sans:'Inter', -apple-system, sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{
+  background:var(--bg); color:var(--text); font-family:var(--sans);
+  height:100%; -webkit-font-smoothing:antialiased; overscroll-behavior:none;
+}
+body{
+  display:flex; flex-direction:column;
+  min-height:100vh; min-height:100dvh;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+::selection{background:var(--teal-dim); color:var(--teal);}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+input,select{font-family:inherit; color:inherit;}
+
+/* ===== Header ===== */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px; border-bottom:1px solid var(--line);
+  background:var(--panel); position:sticky; top:0; z-index:50;
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:30px; height:30px; border-radius:7px;
+  background:linear-gradient(135deg, var(--teal), #0d8f73);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-weight:700; font-size:13px; color:#03241c;
+  flex-shrink:0;
+}
+.brand-text{display:flex; flex-direction:column; line-height:1.15;}
+.brand-text .name{font-weight:700; font-size:14.5px; letter-spacing:-0.01em;}
+.brand-text .sub{font-size:10.5px; color:var(--muted); font-family:var(--mono); letter-spacing:0.02em;}
+.disclaimer-btn{
+  font-size:10.5px; color:var(--muted2); font-family:var(--mono);
+  border:1px solid var(--line); padding:5px 9px; border-radius:6px;
+  white-space:nowrap;
+}
+.disclaimer-btn:active{background:var(--panel2);}
+
+/* ===== Tab rail ===== */
+.tabrail{
+  display:flex; overflow-x:auto; gap:6px; padding:10px 12px;
+  background:var(--panel); border-bottom:1px solid var(--line);
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.tabrail::-webkit-scrollbar{display:none;}
+.tab{
+  flex-shrink:0; display:flex; align-items:center; gap:6px;
+  padding:8px 13px; border-radius:8px; font-size:12.5px; font-weight:600;
+  color:var(--muted2); white-space:nowrap; border:1px solid transparent;
+  transition:background .15s, color .15s;
+}
+.tab .ico{font-size:14px;}
+.tab.active{background:var(--teal-dim); color:var(--teal); border-color:rgba(22,217,176,0.25);}
+
+/* ===== Main ===== */
+main{flex:1; padding:16px 16px 32px; max-width:920px; width:100%; margin:0 auto;}
+.module{display:none;}
+.module.active{display:block; animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.module-head{margin-bottom:16px;}
+.module-head h1{font-size:18px; font-weight:700; letter-spacing:-0.01em; margin-bottom:4px;}
+.module-head p{font-size:12.5px; color:var(--muted2); line-height:1.5;}
+
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:16px; margin-bottom:14px;
+}
+.card-title{
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+  color:var(--muted2); margin-bottom:12px; display:flex; align-items:center; gap:6px;
+}
+
+.field-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;}
+.field{flex:1; min-width:130px;}
+.field label{
+  display:block; font-size:11px; color:var(--muted2); margin-bottom:5px; font-weight:500;
+}
+.field select, .field input[type=number], .field input[type=text]{
+  width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+  padding:9px 10px; border-radius:8px; font-size:13.5px;
+}
+.field select:focus, .field input:focus{outline:2px solid var(--teal); outline-offset:-1px;}
+
+.chip-group{display:flex; flex-wrap:wrap; gap:6px;}
+.chip{
+  padding:7px 12px; border-radius:7px; font-size:12.5px; font-weight:600;
+  background:var(--panel2); border:1px solid var(--line); color:var(--muted2);
+}
+.chip.sel{background:var(--teal-dim); color:var(--teal); border-color:rgba(22,217,176,0.3);}
+.chip:focus-visible{outline:2px solid var(--teal);}
+
+.result-box{
+  border-radius:10px; padding:14px; margin-top:12px; border:1px solid var(--line);
+  background:var(--panel2);
+}
+.result-box.flag-high{border-color:rgba(255,92,92,0.35); background:var(--red-dim);}
+.result-box.flag-mid{border-color:rgba(255,140,66,0.35); background:var(--amber-dim);}
+.result-box.flag-ok{border-color:rgba(22,217,176,0.3); background:var(--teal-dim);}
+.result-label{font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted2); margin-bottom:4px; font-weight:700;}
+.result-value{font-family:var(--mono); font-size:20px; font-weight:700; margin-bottom:6px;}
+.result-note{font-size:12.5px; color:var(--muted2); line-height:1.55;}
+
+.divider{height:1px; background:var(--line); margin:14px 0;}
+
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+th{
+  text-align:left; padding:7px 8px; font-size:10.5px; text-transform:uppercase;
+  letter-spacing:0.04em; color:var(--muted); border-bottom:1px solid var(--line); font-weight:600;
+}
+td{padding:8px 8px; border-bottom:1px solid var(--line); color:var(--text); vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.mono{font-family:var(--mono);}
+.tag{
+  display:inline-block; padding:2px 7px; border-radius:5px; font-size:10.5px; font-weight:700;
+  font-family:var(--mono);
+}
+.tag.teal{background:var(--teal-dim); color:var(--teal);}
+.tag.amber{background:var(--amber-dim); color:var(--amber);}
+.tag.red{background:var(--red-dim); color:var(--red);}
+
+.note-block{
+  font-size:12px; color:var(--muted2); line-height:1.6; background:var(--panel2);
+  border-left:2px solid var(--teal); padding:10px 12px; border-radius:0 8px 8px 0; margin-top:10px;
+}
+.note-block b{color:var(--text);}
+
+.ref-line{font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5; font-style:italic;}
+
+/* Bifurcation SVG diagram */
+.diagram-wrap{
+  display:flex; justify-content:center; padding:14px 0 6px; background:var(--panel2);
+  border-radius:10px; margin-bottom:12px; border:1px solid var(--line);
+}
+.diagram-wrap svg{width:100%; max-width:280px; height:auto;}
+
+/* checklist */
+.check-item{
+  display:flex; align-items:flex-start; gap:9px; padding:9px 0; border-bottom:1px solid var(--line);
+}
+.check-item:last-child{border-bottom:none;}
+.check-box{
+  width:18px; height:18px; border-radius:5px; border:1.5px solid var(--muted); flex-shrink:0; margin-top:1px;
+  display:flex; align-items:center; justify-content:center; font-size:11px; transition:.15s;
+}
+.check-item.done .check-box{background:var(--teal); border-color:var(--teal); color:#03241c;}
+.check-text{font-size:13px; line-height:1.45; color:var(--text);}
+.check-item.done .check-text{color:var(--muted2); text-decoration:line-through;}
+
+/* Modal disclaimer */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center;
+  justify-content:center; z-index:100; padding:20px;
+}
+.modal-overlay.show{display:flex;}
+.modal-box{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px;
+  max-width:420px; max-height:80vh; overflow-y:auto;
+}
+.modal-box h2{font-size:15px; margin-bottom:10px;}
+.modal-box p{font-size:12.5px; color:var(--muted2); line-height:1.6; margin-bottom:10px;}
+.modal-close{
+  margin-top:8px; width:100%; padding:11px; background:var(--teal); color:#03241c;
+  border-radius:8px; font-weight:700; font-size:13.5px;
+}
+
+/* device comparison cards */
+.device-grid{display:grid; grid-template-columns:1fr; gap:10px;}
+@media(min-width:600px){.device-grid{grid-template-columns:1fr 1fr;}}
+.device-card{
+  border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--panel2);
+}
+.device-card h3{font-size:13.5px; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between;}
+.device-card .support-bar{height:5px; border-radius:3px; background:var(--line); margin:6px 0; overflow:hidden;}
+.device-card .support-fill{height:100%; background:var(--teal); border-radius:3px;}
+.device-card ul{list-style:none; font-size:11.5px; color:var(--muted2); line-height:1.6; margin-top:6px;}
+.device-card ul li{padding-left:12px; position:relative;}
+.device-card ul li:before{content:"–"; position:absolute; left:0; color:var(--muted);}
+
+footer{
+  text-align:center; padding:14px; font-size:10.5px; color:var(--muted); font-family:var(--mono);
+  border-top:1px solid var(--line);
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">PT</div>
+    <div class="brand-text">
+      <span class="name">ProcedureToolkit</span>
+      <span class="sub">INTERVENTIONAL DECISION SUPPORT</span>
+    </div>
+  </div>
+  <button class="disclaimer-btn" onclick="document.getElementById('disclaimerModal').classList.add('show')">ⓘ ABOUT</button>
+</div>
+
+<div class="tabrail" id="tabrail">
+  <button class="tab active" data-mod="calc"><span class="ico">🦴</span>Calcification</button>
+  <button class="tab" data-mod="bifurc"><span class="ico">🔀</span>Bifurcation</button>
+  <button class="tab" data-mod="imaging"><span class="ico">🔬</span>OCT / IVUS</button>
+  <button class="tab" data-mod="tavr"><span class="ico">❤️‍🩹</span>TAVR Planning</button>
+  <button class="tab" data-mod="mcs"><span class="ico">⚙️</span>MCS Selection</button>
+  <button class="tab" data-mod="risk"><span class="ico">📊</span>Risk Scores</button>
+</div>
+
+<main>
+
+  <!-- ===================== CALCIFICATION MODULE ===================== -->
+  <section class="module active" id="mod-calc">
+    <div class="module-head">
+      <h1>Coronary Calcification Severity & Prep Strategy</h1>
+      <p>Angiographic and intravascular-imaging grading to guide lesion preparation — balloon, atherectomy, or intravascular lithotripsy (IVL).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩻 Angiographic Calcium Grading</div>
+      <div class="field-row">
+        <div class="field" style="min-width:100%">
+          <label>Select calcium arc / pattern on fluoroscopy</label>
+          <div class="chip-group" id="angioCalcChips">
+            <button class="chip" data-val="none">None visible</button>
+            <button class="chip" data-val="mild">Mild — spotty, &lt;90°</button>
+            <button class="chip" data-val="mod">Moderate — 90–180°, one wall</button>
+            <button class="chip" data-val="severe">Severe — &gt;180°, tram-track both walls</button>
+          </div>
+        </div>
+      </div>
+      <div id="angioCalcResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📐 Intravascular Imaging Calcium Score (IVUS/OCT)</div>
+      <p style="font-size:12px; color:var(--muted2); margin-bottom:10px;">Based on the OCT-derived calcium scoring system (Fujino et al., EuroIntervention 2018) — independently validated predictor of stent underexpansion.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Maximum angle (°)</label>
+          <input type="number" id="calcAngle" placeholder="e.g. 220" min="0" max="360">
+        </div>
+        <div class="field">
+          <label>Maximum thickness (mm)</label>
+          <input type="number" id="calcThick" step="0.1" placeholder="e.g. 0.6">
+        </div>
+        <div class="field">
+          <label>Length (mm)</label>
+          <input type="number" id="calcLength" placeholder="e.g. 8">
+        </div>
+      </div>
+      <button onclick="calcOCTScore()" style="background:var(--teal); color:#03241c; padding:10px 18px; border-radius:8px; font-weight:700; font-size:13px; margin-top:4px;">Calculate OCT Calcium Score</button>
+      <div id="octScoreResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛠️ Lesion Prep Decision Reference</div>
+      <table>
+        <tr><th>Finding</th><th>Preferred strategy</th></tr>
+        <tr><td>Arc &lt;90°, thin</td><td><span class="tag teal">PTCA</span> Standard NC balloon predilation</td></tr>
+        <tr><td>Arc 90–180°</td><td><span class="tag teal">PTCA+</span> High-pressure NC balloon; consider scoring balloon</td></tr>
+        <tr><td>Arc &gt;180°, thickness &gt;0.5mm, length &gt;5mm (OCT score ≥4)</td><td><span class="tag amber">ATHERECTOMY / IVL</span> Rotational/orbital atherectomy or lithotripsy before stenting</td></tr>
+        <tr><td>Circumferential, nodular calcium</td><td><span class="tag red">IVL preferred</span> Shockwave IVL — lower dissection risk vs rotational atherectomy in nodular/eccentric calcium</td></tr>
+        <tr><td>Calcified nodule protruding into lumen</td><td><span class="tag red">Caution</span> High risk of under-expansion; consider OCT-guided rotational atherectomy + IVL combination</td></tr>
+      </table>
+      <div class="ref-line">Fujino A, et al. EuroIntervention. 2018;13(18):e2182–e2189. · Tonomura D, et al. Adapted prep algorithms per 2024 EAPCI/ESC PCI guidance on calcified lesions.</div>
+    </div>
+  </section>
+
+  <!-- ===================== BIFURCATION MODULE ===================== -->
+  <section class="module" id="mod-bifurc">
+    <div class="module-head">
+      <h1>Bifurcation PCI Strategy</h1>
+      <p>Medina classification with live diagram, plus provisional vs. two-stent decision support.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔀 Medina Classification Builder</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Proximal main vessel</label>
+          <div class="chip-group" data-group="med1">
+            <button class="chip" data-val="1">Involved (1)</button>
+            <button class="chip" data-val="0">Spared (0)</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Distal main vessel</label>
+          <div class="chip-group" data-group="med2">
+            <button class="chip" data-val="1">Involved (1)</button>
+            <button class="chip" data-val="0">Spared (0)</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Side branch</label>
+          <div class="chip-group" data-group="med3">
+            <button class="chip" data-val="1">Involved (1)</button>
+            <button class="chip" data-val="0">Spared (0)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="bifurcSvg" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- proximal main vessel -->
+          <rect id="segProx" x="115" y="10" width="50" height="80" rx="22" fill="#2a3442" stroke="#3a4656" stroke-width="2"/>
+          <!-- distal main vessel -->
+          <rect id="segDist" x="115" y="125" width="50" height="85" rx="22" fill="#2a3442" stroke="#3a4656" stroke-width="2"/>
+          <!-- side branch -->
+          <g id="segSide" transform="rotate(38 140 118)">
+            <rect x="140" y="100" width="44" height="95" rx="20" fill="#2a3442" stroke="#3a4656" stroke-width="2"/>
+          </g>
+          <circle cx="140" cy="115" r="14" fill="#16d9b0" opacity="0.18"/>
+        </svg>
+      </div>
+      <div id="medinaResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧭 Strategy Decision Reference</div>
+      <table>
+        <tr><th>Medina</th><th>Default approach</th></tr>
+        <tr><td class="mono">0,0,1 / 0,1,0 / 1,0,0</td><td>Single-vessel stenting; side branch not jailed or trivially involved</td></tr>
+        <tr><td class="mono">1,1,0 / 0,1,1 / 1,0,1</td><td><span class="tag teal">Provisional</span> Provisional one-stent; kissing balloon if side branch compromised</td></tr>
+        <tr><td class="mono">1,1,1 (true bifurcation)</td><td><span class="tag amber">Provisional first-line</span> Provisional T/TAP for most; two-stent (culotte/DK-crush) if large side branch &gt;2.5mm with ostial disease + unfavorable angle</td></tr>
+      </table>
+      <div class="note-block">
+        <b>EBC consensus (European Bifurcation Club):</b> Provisional single-stent approach remains first-line for the majority of bifurcation lesions, including most true bifurcations, based on the DKCRUSH and EBC MAIN trial data. Reserve planned two-stent strategy for large-caliber side branches with significant ostial disease, especially in left main distal bifurcations.
+      </div>
+      <div class="ref-line">Medina A, et al. Rev Esp Cardiol. 2006;59:183. · Lassen JF, et al. EuroIntervention 2018 (EBC consensus). · Chen SL, et al. DKCRUSH-V, JACC 2017. · Hildick-Smith D, et al. EBC MAIN, Eur Heart J 2021.</div>
+    </div>
+  </section>
+
+  <!-- ===================== OCT/IVUS MODULE ===================== -->
+  <section class="module" id="mod-imaging">
+    <div class="module-head">
+      <h1>OCT / IVUS Interpretation Reference</h1>
+      <p>Plaque morphology characteristics and post-stent optimization criteria.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔬 Plaque Morphology — OCT Signature Reference</div>
+      <table>
+        <tr><th>Finding</th><th>OCT appearance</th></tr>
+        <tr><td>Fibrous plaque</td><td>Homogeneous, signal-rich, low attenuation</td></tr>
+        <tr><td>Fibrocalcific</td><td>Signal-poor / heterogeneous region, sharp borders, low backscatter</td></tr>
+        <tr><td>Lipid-rich (TCFA)</td><td>Signal-poor region, diffuse borders, high attenuation; thin-cap = fibrous cap &lt;65µm</td></tr>
+        <tr><td>Macrophage accumulation</td><td>Bright, signal-rich spots with high attenuation, shadowing</td></tr>
+        <tr><td>Plaque rupture</td><td>Discontinuity of fibrous cap with cavity formation</td></tr>
+        <tr><td>White thrombus</td><td>Signal-rich, low-backscatter projection into lumen</td></tr>
+        <tr><td>Red thrombus</td><td>High-backscatter projection with signal-free shadowing</td></tr>
+      </table>
+      <div class="ref-line">Tearney GJ, et al. JACC 2012 (Consensus standards for OCT). · Prati F, et al. Eur Heart J 2010.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ Post-PCI Stent Optimization Criteria</div>
+      <table>
+        <tr><th>Criterion</th><th>OCT target (ILUMIEN III / MUSIC)</th></tr>
+        <tr><td>Minimum stent area</td><td>&gt;4.5mm² (non-LM) or MSA ≥ 80% of average reference lumen area</td></tr>
+        <tr><td>Expansion</td><td>MSA / mean reference lumen area &gt; 80%</td></tr>
+        <tr><td>Apposition</td><td>No malapposition &gt;200µm (no struts unsupported off the wall)</td></tr>
+        <tr><td>Edge dissection</td><td>No major dissection &gt;60° arc or &gt;2mm length at stent edge</td></tr>
+        <tr><td>Residual reference disease</td><td>No edge reference segment plaque burden &gt;50%</td></tr>
+      </table>
+      <div class="ref-line">Ali ZA, et al. ILUMIEN III, Lancet 2016. · de Jaegere P, et al. MUSIC study, Eur Heart J 1998. · Räber L, et al. EAPCI OCT/IVUS consensus, EuroIntervention 2018.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📏 IVUS Minimum Lumen Area Thresholds</div>
+      <table>
+        <tr><th>Vessel</th><th>MLA cutoff for significance</th></tr>
+        <tr><td>Left main</td><td>&lt;6.0mm²</td></tr>
+        <tr><td>Non-LM epicardial vessel</td><td>&lt;4.0mm²</td></tr>
+        <tr><td>Allograft vasculopathy screening</td><td>Intimal thickness &gt;0.5mm</td></tr>
+      </table>
+      <div class="ref-line">Kang SJ, et al. Circ Cardiovasc Interv 2011. · Fassa AA, et al. J Am Coll Cardiol 2005 (LM thresholds).</div>
+    </div>
+  </section>
+
+  <!-- ===================== TAVR MODULE ===================== -->
+  <section class="module" id="mod-tavr">
+    <div class="module-head">
+      <h1>TAVR Planning Checklist</h1>
+      <p>Annular sizing logic, access route selection, and valve-in-valve considerations.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📐 Annulus Sizing — Perimeter / Area-Derived</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Annulus perimeter (mm) — from CT</label>
+          <input type="number" id="tavrPerim" placeholder="e.g. 75.4">
+        </div>
+        <div class="field">
+          <label>Annulus area (mm²) — from CT</label>
+          <input type="number" id="tavrArea" placeholder="e.g. 450">
+        </div>
+      </div>
+      <button onclick="tavrSize()" style="background:var(--teal); color:#03241c; padding:10px 18px; border-radius:8px; font-weight:700; font-size:13px;">Estimate Sizing Range</button>
+      <div id="tavrSizeResult"></div>
+      <div class="note-block">Final valve size selection must integrate perimeter-derived and area-derived diameters together with calcification pattern, annulus eccentricity, and device-specific sizing charts — this is a planning aid, not a substitute for the heart-team CT review.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩹 Access Route Checklist</div>
+      <div id="tavrChecklist">
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Femoral artery minimum luminal diameter ≥5.0–5.5mm (device-dependent sheath profile)</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Assess iliofemoral calcification — circumferential calcium increases dissection/rupture risk</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Tortuosity grade of access vessels and aorta (horizontal aorta complicates coaxial delivery)</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">If transfemoral unsuitable: evaluate transcaval, transaxillary/subclavian, or transapical alternatives</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Coronary height and sinus of Valsalva dimensions — risk of coronary obstruction, especially valve-in-valve</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Annular calcium pattern — asymmetric/nodular calcium raises annular rupture and paravalvular leak risk</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">LVOT calcification — independent predictor of annular injury and PPM need</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Baseline conduction disease (RBBB, first-degree AVB) — flags higher PPM risk post-TAVR</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔁 Valve-in-Valve Considerations</div>
+      <table>
+        <tr><th>Factor</th><th>Why it matters</th></tr>
+        <tr><td>True internal diameter (TID) of failed surgical valve</td><td>Determines max achievable post-VIV effective orifice area; use manufacturer VIVID-style charts</td></tr>
+        <tr><td>Stent frame height</td><td>Short-frame surgical valves raise coronary obstruction risk with supra-annular re-expansion</td></tr>
+        <tr><td>Risk of coronary obstruction</td><td>Low coronary height + bulky leaflets displaced outward by the new valve — consider BASILICA if high-risk</td></tr>
+        <tr><td>Patient-prosthesis mismatch</td><td>Pre-existing mismatch from the surgical valve carries over; balloon fracture of the surgical ring may be considered in select cases</td></tr>
+      </table>
+      <div class="ref-line">Dvir D, et al. VIVID Registry, Circulation 2018. · Khan JM, et al. BASILICA, JACC 2020. · 2020 ACC/AHA Valvular Heart Disease Guideline.</div>
+    </div>
+  </section>
+
+  <!-- ===================== MCS MODULE ===================== -->
+  <section class="module" id="mod-mcs">
+    <div class="module-head">
+      <h1>Mechanical Circulatory Support Selection</h1>
+      <p>Device comparison by cardiogenic shock severity (SCAI staging).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🚨 SCAI Cardiogenic Shock Stage</div>
+      <div class="field-row">
+        <div class="field" style="min-width:100%">
+          <div class="chip-group" id="scaiChips">
+            <button class="chip" data-val="A">A — At risk</button>
+            <button class="chip" data-val="B">B — Beginning</button>
+            <button class="chip" data-val="C">C — Classic</button>
+            <button class="chip" data-val="D">D — Deteriorating</button>
+            <button class="chip" data-val="E">E — Extremis</button>
+          </div>
+        </div>
+      </div>
+      <div id="scaiResult"></div>
+      <div class="ref-line">Naidu SS, et al. SCAI Shock Classification, J Am Coll Cardiol 2022;79:933–946.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ Device Comparison</div>
+      <div class="device-grid">
+        <div class="device-card">
+          <h3>IABP <span class="tag teal">0.5 L/min</span></h3>
+          <div class="support-bar"><div class="support-fill" style="width:20%"></div></div>
+          <ul>
+            <li>Lowest support level; afterload reduction + modest CO augmentation</li>
+            <li>Smallest sheath (7-8Fr); fastest to place</li>
+            <li>Best evidence base in mechanical complications (acute MR, VSD) as a bridge</li>
+            <li>No proven mortality benefit in routine cardiogenic shock (IABP-SHOCK II)</li>
+          </ul>
+        </div>
+        <div class="device-card">
+          <h3>Impella CP <span class="tag teal">3.5–4.0 L/min</span></h3>
+          <div class="support-bar"><div class="support-fill" style="width:55%"></div></div>
+          <ul>
+            <li>Axial flow LV-to-aorta; unloads LV directly, reduces MVO2</li>
+            <li>14Fr arterial access; risk of hemolysis, vascular injury</li>
+            <li>Impella 5.5 for higher flow (5.0+ L/min) via axillary/surgical cutdown</li>
+            <li>DanGer Shock trial (2024) showed survival benefit in selected STEMI-shock patients with structured protocol</li>
+          </ul>
+        </div>
+        <div class="device-card">
+          <h3>VA-ECMO <span class="tag amber">4–6+ L/min</span></h3>
+          <div class="support-bar"><div class="support-fill" style="width:90%"></div></div>
+          <ul>
+            <li>Highest flow; supports both cardiac and respiratory failure</li>
+            <li>Increases LV afterload — consider concurrent venting strategy (Impella, IABP, or surgical vent) in severe LV failure</li>
+            <li>Requires surgical/percutaneous cannulation expertise and ICU ECMO program</li>
+            <li>Best suited for biventricular failure or shock with respiratory failure</li>
+          </ul>
+        </div>
+        <div class="device-card">
+          <h3>TandemHeart <span class="tag amber">4–5 L/min</span></h3>
+          <div class="support-bar"><div class="support-fill" style="width:75%"></div></div>
+          <ul>
+            <li>Transseptal LA-to-femoral artery flow; directly unloads LA/LV</li>
+            <li>Requires transseptal puncture — longer setup time, more operator-dependent</li>
+            <li>Useful when RV function preserved and LV is the dominant problem</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RISK SCORES MODULE ===================== -->
+  <section class="module" id="mod-risk">
+    <div class="module-head">
+      <h1>Procedural Risk Scores</h1>
+      <p>COAPT eligibility screen and SYNTAX-style anatomic complexity flag.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🫀 COAPT-Style Eligibility Screen (Functional MR + HF)</div>
+      <p style="font-size:12px; color:var(--muted2); margin-bottom:10px;">Screening reference only — not a substitute for full COAPT inclusion/exclusion criteria review.</p>
+      <div id="coaptChecklist">
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Moderate-to-severe or severe secondary (functional) MR confirmed on TEE</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Symptomatic heart failure on guideline-directed medical therapy (GDMT), optimized ≥30 days</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">LVEF 20–50%</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">LVESD ≤ 70mm</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">Not a candidate for mitral valve surgery (or prohibitive surgical risk per heart team)</div></div>
+        <div class="check-item"><div class="check-box"></div><div class="check-text">PASP &lt;70mmHg, no severe RV dysfunction (favorable hemodynamic profile)</div></div>
+      </div>
+      <div class="note-block">Patients meeting most/all criteria with proportionate MR (LV dilation out of proportion to MR severity is a "disproportionate" pattern with less robust outcomes data) represent the COAPT-favorable phenotype. The discordant Mitra-FR trial highlights that patient selection — not the device — likely drove the difference in outcomes between the two trials.</div>
+      <div class="ref-line">Stone GW, et al. COAPT, NEJM 2018;379:2307–18. · Obadia JF, et al. Mitra-FR, NEJM 2018;379:2297–306.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Anatomic Complexity Flag (SYNTAX-style)</div>
+      <div class="field-row">
+        <div class="field" style="min-width:100%">
+          <label>Select anatomic features present</label>
+          <div class="chip-group" id="syntaxChips">
+            <button class="chip" data-val="lm">Left main disease</button>
+            <button class="chip" data-val="3v">3-vessel disease</button>
+            <button class="chip" data-val="cto">Chronic total occlusion</button>
+            <button class="chip" data-val="bifurc">Complex bifurcation (true, Medina 1,1,1)</button>
+            <button class="chip" data-val="calc">Heavy calcification</button>
+            <button class="chip" data-val="tortuous">Severe vessel tortuosity</button>
+          </div>
+        </div>
+      </div>
+      <div id="syntaxResult"></div>
+      <div class="ref-line">Adapted conceptually from SYNTAX Score anatomic domains — Sianos G, et al. EuroIntervention 2005. Full SYNTAX II score requires the validated calculator (syntaxscore.org) incorporating clinical variables.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>PROCEDURETOOLKIT · EDUCATIONAL REFERENCE ONLY · NOT FOR DIRECT CLINICAL DECISION-MAKING</footer>
+
+<!-- Disclaimer Modal -->
+<div class="modal-overlay" id="disclaimerModal">
+  <div class="modal-box">
+    <h2>About ProcedureToolkit</h2>
+    <p>This is an independent educational reference tool covering coronary calcification assessment, bifurcation PCI strategy, OCT/IVUS interpretation, TAVR planning, mechanical circulatory support selection, and procedural risk scoring — built from published peer-reviewed literature and society guidelines cited throughout each module.</p>
+    <p>It is <b style="color:var(--text)">not affiliated with, endorsed by, or derived from any proprietary commercial or institutional software</b>. All scoring logic and reference ranges are sourced from the citations listed in each module.</p>
+    <p>This tool is for educational and reference purposes only. It does not replace clinical judgment, certified risk calculators, heart-team review, or current full-text guidelines. Always cross-check against original sources before clinical use.</p>
+    <button class="modal-close" onclick="document.getElementById('disclaimerModal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+// ===== Tab switching =====
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('mod-'+tab.dataset.mod).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant'});
+  });
+});
+
+// ===== Generic chip-group single-select (no data-group attr = standalone groups) =====
+function setupSimpleChips(containerId, onSelect){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      container.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+      chip.classList.add('sel');
+      onSelect(chip.dataset.val);
+    });
+  });
+}
+
+// ===== Angiographic Calcium =====
+setupSimpleChips('angioCalcChips', (val)=>{
+  const box = document.getElementById('angioCalcResult');
+  const map = {
+    none: {flag:'flag-ok', label:'No significant calcium', note:'Standard non-compliant balloon predilation; no specialized prep needed.'},
+    mild: {flag:'flag-ok', label:'Mild — standard prep', note:'High-pressure NC balloon predilation typically sufficient.'},
+    mod: {flag:'flag-mid', label:'Moderate — consider scoring/cutting balloon', note:'If suboptimal expansion after NC balloon, consider scoring balloon or proceed to atherectomy/IVL.'},
+    severe: {flag:'flag-high', label:'Severe — plan atherectomy or IVL upfront', note:'Tram-track calcium >180° circumferential is strongly associated with stent underexpansion. Plan rotational/orbital atherectomy or IVL before stent delivery; consider intravascular imaging to confirm.'}
+  };
+  const r = map[val];
+  box.innerHTML = `<div class="result-box ${r.flag}"><div class="result-label">Recommendation</div><div class="result-value" style="font-size:15px">${r.label}</div><div class="result-note">${r.note}</div></div>`;
+});
+
+// ===== OCT Calcium Score =====
+function calcOCTScore(){
+  const angle = parseFloat(document.getElementById('calcAngle').value);
+  const thick = parseFloat(document.getElementById('calcThick').value);
+  const length = parseFloat(document.getElementById('calcLength').value);
+  const box = document.getElementById('octScoreResult');
+  if(isNaN(angle) || isNaN(thick) || isNaN(length)){
+    box.innerHTML = `<div class="result-box"><div class="result-note">Enter all three values to calculate the score.</div></div>`;
+    return;
+  }
+  let score = 0;
+  if(angle > 180) score += 2;
+  if(thick > 0.5) score += 1;
+  if(length > 5) score += 1;
+
+  let flag, interp;
+  if(score >= 4){
+    flag='flag-high';
+    interp='High risk for stent underexpansion. Plaque modification (atherectomy or IVL) strongly recommended before stent delivery.';
+  } else if(score >= 2){
+    flag='flag-mid';
+    interp='Intermediate risk. Consider plaque modification if non-compliant balloon expansion is suboptimal.';
+  } else {
+    flag='flag-ok';
+    interp='Low risk for underexpansion from calcium alone. Standard predilation strategy reasonable.';
+  }
+  box.innerHTML = `<div class="result-box ${flag}"><div class="result-label">OCT Calcium Score</div><div class="result-value">${score} / 4</div><div class="result-note">${interp}</div></div>`;
+}
+
+// ===== Bifurcation / Medina =====
+let medinaState = {med1:null, med2:null, med3:null};
+document.querySelectorAll('[data-group]').forEach(group=>{
+  const groupName = group.dataset.group;
+  group.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      group.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+      chip.classList.add('sel');
+      medinaState[groupName] = chip.dataset.val;
+      updateMedina();
+    });
+  });
+});
+
+function updateMedina(){
+  const {med1, med2, med3} = medinaState;
+  // Update diagram colors
+  document.getElementById('segProx').setAttribute('fill', med1==='1' ? '#ff8c42' : '#2a3442');
+  document.getElementById('segDist').setAttribute('fill', med2==='1' ? '#ff8c42' : '#2a3442');
+  document.getElementById('segSide').querySelector('rect').setAttribute('fill', med3==='1' ? '#ff8c42' : '#2a3442');
+
+  if(med1===null || med2===null || med3===null){
+    document.getElementById('medinaResult').innerHTML = '';
+    return;
+  }
+  const code = `${med1},${med2},${med3}`;
+  const trueBifurc = (med1==='1' && med2==='1' && med3==='1');
+  let flag, strategy;
+  if(trueBifurc){
+    flag='flag-mid';
+    strategy='True bifurcation (1,1,1). Provisional single-stent is first-line per EBC consensus; reserve two-stent technique for large side branches with significant ostial disease.';
+  } else if((med1==='1'&&med2==='1') || (med2==='1'&&med3==='1') || (med1==='1'&&med3==='1')){
+    flag='flag-mid';
+    strategy='Two segments involved. Provisional one-stent strategy with kissing-balloon if side branch compromised after main vessel stenting.';
+  } else {
+    flag='flag-ok';
+    strategy='Single segment involved. Straightforward single-vessel stenting in most cases.';
+  }
+  document.getElementById('medinaResult').innerHTML = `<div class="result-box ${flag}"><div class="result-label">Medina Classification</div><div class="result-value">${code}</div><div class="result-note">${strategy}</div></div>`;
+}
+
+// ===== TAVR Sizing =====
+function tavrSize(){
+  const perim = parseFloat(document.getElementById('tavrPerim').value);
+  const area = parseFloat(document.getElementById('tavrArea').value);
+  const box = document.getElementById('tavrSizeResult');
+  if(isNaN(perim) && isNaN(area)){
+    box.innerHTML = `<div class="result-box"><div class="result-note">Enter perimeter and/or area from CT annular measurement.</div></div>`;
+    return;
+  }
+  let perimDiam = !isNaN(perim) ? (perim / Math.PI).toFixed(1) : null;
+  let areaDiam = !isNaN(area) ? (2 * Math.sqrt(area / Math.PI)).toFixed(1) : null;
+  let html = `<div class="result-box flag-ok"><div class="result-label">Derived Annulus Diameters</div>`;
+  if(perimDiam) html += `<div class="result-note"><b style="color:var(--text)">Perimeter-derived diameter:</b> ${perimDiam} mm</div>`;
+  if(areaDiam) html += `<div class="result-note" style="margin-top:4px"><b style="color:var(--text)">Area-derived diameter:</b> ${areaDiam} mm</div>`;
+  html += `<div class="result-note" style="margin-top:8px">Cross-reference both values against the device-specific sizing chart (perimeter and area often suggest different sizes — discordance itself is clinically meaningful and worth flagging to the heart team).</div></div>`;
+  box.innerHTML = html;
+}
+
+// ===== Generic checklist toggler =====
+document.querySelectorAll('.check-item').forEach(item=>{
+  item.addEventListener('click', ()=> item.classList.toggle('done'));
+});
+
+// ===== SCAI Shock Stage =====
+setupSimpleChips('scaiChips', (val)=>{
+  const box = document.getElementById('scaiResult');
+  const map = {
+    A: {flag:'flag-ok', label:'Stage A — At risk', note:'No current signs/symptoms of shock. No MCS indicated. Close monitoring.'},
+    B: {flag:'flag-ok', label:'Stage B — Beginning shock', note:'Hemodynamically stable but with hypotension or tachycardia without hypoperfusion. Optimize medical therapy; MCS generally not yet indicated.'},
+    C: {flag:'flag-mid', label:'Stage C — Classic cardiogenic shock', note:'Hypoperfusion requiring intervention. Consider IABP or Impella CP depending on the clinical trajectory and etiology. This is the population studied in DanGer Shock.'},
+    D: {flag:'flag-high', label:'Stage D — Deteriorating', note:'Failing to respond to initial support. Escalate device support (Impella 5.5, TandemHeart, or VA-ECMO) and involve advanced heart failure/shock team early.'},
+    E: {flag:'flag-high', label:'Stage E — Extremis', note:'Cardiac arrest or refractory shock. VA-ECMO (often via ECPR pathway) typically required for any chance of meaningful support.'}
+  };
+  const r = map[val];
+  box.innerHTML = `<div class="result-box ${r.flag}"><div class="result-label">${r.label}</div><div class="result-note">${r.note}</div></div>`;
+});
+
+// ===== SYNTAX-style complexity flag =====
+const syntaxState = new Set();
+document.getElementById('syntaxChips').querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    chip.classList.toggle('sel');
+    if(syntaxState.has(chip.dataset.val)) syntaxState.delete(chip.dataset.val);
+    else syntaxState.add(chip.dataset.val);
+    updateSyntax();
+  });
+});
+function updateSyntax(){
+  const n = syntaxState.size;
+  const box = document.getElementById('syntaxResult');
+  if(n===0){ box.innerHTML=''; return; }
+  let flag, label, note;
+  if(n>=4){
+    flag='flag-high'; label='High anatomic complexity';
+    note='Multiple high-complexity features present. Strongly consider heart-team discussion (PCI vs. CABG) per SYNTAX-derived evidence, particularly with left main or 3-vessel disease.';
+  } else if(n>=2){
+    flag='flag-mid'; label='Intermediate anatomic complexity';
+    note='Moderate complexity burden. Heart-team discussion reasonable, especially if left main or 3-vessel disease is among the features present.';
+  } else {
+    flag='flag-ok'; label='Lower anatomic complexity';
+    note='Single complexity feature present — generally favorable for a PCI-first strategy from an anatomic standpoint alone.';
+  }
+  box.innerHTML = `<div class="result-box ${flag}"><div class="result-label">${label}</div><div class="result-value">${n} feature${n>1?'s':''} flagged</div><div class="result-note">${note}</div></div>`;
+}
+</script>
+</body>
+</html>
